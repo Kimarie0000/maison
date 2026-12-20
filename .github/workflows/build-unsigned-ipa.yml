@@ -47,6 +47,15 @@ jobs:
           test -d "$APP" || { echo "::error::Maison.app not found in archive"; exit 1; }
           mkdir -p "$RUNNER_TEMP/Payload"
           cp -R "$APP" "$RUNNER_TEMP/Payload/"
+          # Ad-hoc sign so the Mach-O has a valid LC_CODE_SIGNATURE + entitlements
+          # structure. A fully unsigned binary has none, which re-signing services
+          # (Signulous/AltStore/Sideloadly) can mangle into a signature iOS rejects
+          # at launch (silent kill, no crash log). Ad-hoc gives them a clean app to
+          # replace; no certificate needed.
+          codesign --force --deep --sign - --timestamp=none "$RUNNER_TEMP/Payload/Maison.app"
+          echo "--- signature after ad-hoc sign ---"
+          codesign -dvvv "$RUNNER_TEMP/Payload/Maison.app" 2>&1 | grep -iE "Signature|Identifier|CodeDirectory|TeamIdentifier" | head
+          codesign --verify --strict --verbose=2 "$RUNNER_TEMP/Payload/Maison.app" 2>&1 | head
           (cd "$RUNNER_TEMP" && zip -qr Maison-unsigned.ipa Payload)
           ls -lh "$RUNNER_TEMP/Maison-unsigned.ipa"
 
