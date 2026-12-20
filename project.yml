@@ -72,16 +72,6 @@ targets:
     configFiles:
       Debug: Config/Maison.xcconfig
       Release: Config/Maison.xcconfig
-    entitlements:
-      path: Maison/Maison.entitlements
-      properties:
-        com.apple.developer.icloud-container-identifiers:
-          - iCloud.com.theodaguier.maison
-        com.apple.developer.icloud-services:
-          - CloudKit
-        # iOS 26 hides the share owner's name unless this is set. Display only; never stored.
-        com.apple.developer.icloud-extended-share-access:
-          - InProcessShareOwnerParticipantInfo
     scheme:
       testTargets:
         - MaisonTests
