@@ -82,7 +82,9 @@ struct CloudKitHousehold: HouseholdCloud {
         let plist = String(decoding: UnsafeBufferPointer(start: data, count: Int(size)), as: UTF8.self)
         return plist.contains(containerIdentifier)
         #else
-        return true
+        // Sideload build: the app is re-signed by another team that cannot own the
+        // iCloud container, so CloudKit would trap. Disable household sharing.
+        return false
         #endif
     }()
 
